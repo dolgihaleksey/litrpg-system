@@ -1,29 +1,33 @@
-<div style="display: flex; gap: 20px;">
+<div class="profile-container">
     <!-- Аватар и инфо -->
-    <div style="flex: 1; text-align: center; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
-        <div style="width: 100px; height: 100px; background: #ddd; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 40px;">👤</div>
+    <div class="profile-avatar-section">
+        <div class="avatar-circle">👤</div>
         <h2><?= $hero['name'] ?></h2>
-        <p>Уровень: <strong><?= $hero['level'] ?></strong></p>
+        <p><?= $hero['class'] ?> <small>[Уровень <?= $hero['level'] ?>]</small></p>
         
-        <div style="background: #eee; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 10px;">
-            <div style="background: #3498db; width: <?= ($hero['exp'] / $hero['exp_next']) * 100 ?>%; height: 100%;"></div>
+        <div class="exp-bar-container">
+            <div class="exp-bar-fill" style="width: <?= ($hero['exp'] / $hero['exp_next']) * 100 ?>%;"></div>
         </div>
-        <small><?= $hero['exp'] ?> / <?= $hero['exp_next'] ?> XP</small>
+        <small style="color: #888; display: block; margin-top: 5px;"><?= $hero['exp'] ?> / <?= $hero['exp_next'] ?> XP</small>
     </div>
 
     <!-- Характеристики -->
-    <div style="flex: 2; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+    <div class="profile-stats-section">
         <h3>Характеристики</h3>
-        <p>Свободные очки: <strong style="color: #e67e22;"><?= $hero['free_points'] ?></strong></p>
+        <p style="margin-bottom: 15px;">Свободные очки: <strong style="color: var(--system-blue); font-size: 1.2em;"><?= $hero['free_points'] ?></strong></p>
         
-        <table style="width: 100%;">
+        <table class="stat-table">
             <?php foreach ($hero['stats'] as $stat => $val): ?>
             <tr>
-                <td style="padding: 5px;"><?= $stat ?></td>
-                <td style="padding: 5px; font-weight: bold;"><?= $val ?></td>
-                <td style="padding: 5px;">
+                <td><?= $stat ?></td>
+                <td class="stat-val"><?= $val ?></td>
+                <td style="text-align: right;">
                     <?php if($hero['free_points'] > 0): ?>
-                        <button style="background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;">+</button>
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="action" value="upgrade_stat">
+                            <input type="hidden" name="stat" value="<?= $stat ?>">
+                            <button type="submit" class="stat-btn">+</button>
+                        </form>
                     <?php endif; ?>
                 </td>
             </tr>

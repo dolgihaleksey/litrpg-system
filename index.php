@@ -33,6 +33,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header("Location: index.php?page=map");
         exit;
     }
+
+    if ($action === 'upgrade_skill') {
+        $skillKey = $_POST['skill_key'] ?? '';
+        $skills = &$_SESSION['skills']; // Ссылка на массив
+        $hero = &$_SESSION['hero'];
+
+        if (isset($skills[$skillKey]) && $hero['free_points'] > 0) {
+            $skill = &$skills[$skillKey];
+            
+            // Проверка условий
+            $allowed = true;
+            if (isset($skill['parent'])) {
+                $parentKey = $skill['parent'];
+                if ($skills[$parentKey]['level'] < $skill['req_level']) {
+                    $allowed = false;
+                    addLog("Ошибка: Недостаточный уровень навыка " . $skills[$parentKey]['name']);
+                }
+            }
+
+            if ($allowed && $skill['level'] < $skill['max_level']) {
+                $skill['level']++;
+                $hero['free_points']--;
+                addLog("Навык изучен: " . $skill['name'] . " (Lv. " . $skill['level'] . ")");
+            }
+        }
+        header("Location: index.php?page=skills");
+        exit;
+    }
 }
 
 // 3. РОУТЕР (GET)
@@ -41,10 +69,19 @@ $page = $_GET['page'] ?? 'character';
 switch ($page) {
     case 'character':
         $data = [
-            'title' => 'Персонаж',
-            'hero' => $_SESSION['hero'] // Берем из сессии!
+            'title' => 'Профиль Разработчика',
+            'hero' => $_SESSION['hero'] 
         ];
         renderPage('character', $data);
+        break;
+
+    case 'skills':
+        $data = [
+            'title' => 'Дерево Навыков',
+            'skills' => $_SESSION['skills'],
+            'hero' => $_SESSION['hero']
+        ];
+        renderPage('skills', $data);
         break;
 
     case 'inventory':

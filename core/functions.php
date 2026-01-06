@@ -9,33 +9,86 @@ function initSystem() {
     if (!isset($_SESSION['hero'])) {
         $_SESSION['hero'] = [
             'name' => 'Алекс',
+            'class' => 'Программист', // Новый класс
             'level' => 1,
             'exp' => 0,
             'exp_next' => 100,
             'free_points' => 5,
             'stats' => [
-                'Сила' => 10,
-                'Ловкость' => 5,
-                'Интеллект' => 3,
-                'Выносливость' => 8
+                'Интеллект' => 10,  // Основной стат
+                'Выносливость' => 5, // Сидеть за компом
+                'Ловкость' => 5,     // Печатать быстро
+                'Харизма' => 3,      // Общение с менеджерами
+                'Удача' => 3         // Деплой в пятницу
             ]
         ];
         
         // Добавим стартовый лог
         $_SESSION['logs'] = [];
-        addLog("Добро пожаловать в Систему, Игрок.");
-        addLog("Ваши показатели инициализированы.");
+        addLog("Инициализация Системы... Пользователь идентифицирован.");
+        addLog("Класс: Программист. Добро пожаловать в Реальность v2.0.");
     }
 
     // Инициализация других структур, если нужно
-    if (!isset($_SESSION['gold'])) $_SESSION['gold'] = 0;
+    if (!isset($_SESSION['gold'])) $_SESSION['gold'] = 100; // Немного денег на кофе
 
     // Инвентарь
     if (!isset($_SESSION['inventory'])) {
         $_SESSION['inventory'] = [
-            ['name' => 'Ржавый меч', 'type' => 'weapon', 'rarity' => 'common'],
-            ['name' => 'Зелье здоровья', 'type' => 'potion', 'rarity' => 'common'],
-            ['name' => 'Крысиный хвост', 'type' => 'junk', 'rarity' => 'junk'],
+            ['name' => 'Старый ноутбук', 'type' => 'device', 'rarity' => 'common'],
+            ['name' => 'Энергетик', 'type' => 'consumable', 'rarity' => 'common'],
+            ['name' => 'Флешка на 8Гб', 'type' => 'junk', 'rarity' => 'junk'],
+        ];
+    }
+
+    // Навыки (Новая структура)
+    if (!isset($_SESSION['skills'])) {
+        $_SESSION['skills'] = [
+            'coding' => [
+                'name' => 'Кодинг',
+                'level' => 1,
+                'max_level' => 10,
+                'desc' => 'Способность писать код, который иногда работает.',
+                'children' => ['php', 'js']
+            ],
+            'php' => [
+                'name' => 'PHP Mastery',
+                'level' => 0,
+                'max_level' => 5,
+                'desc' => 'Владение серверной магией.',
+                'parent' => 'coding',
+                'req_level' => 2 // Требуется уровень родителя
+            ],
+            'js' => [
+                'name' => 'JS Chaos',
+                'level' => 0,
+                'max_level' => 5,
+                'desc' => 'Укрощение асинхронного зверя.',
+                'parent' => 'coding',
+                'req_level' => 2
+            ],
+            'debug' => [
+                'name' => 'Дебаггинг',
+                'level' => 0,
+                'max_level' => 10,
+                'desc' => 'Поиск причин, почему ничего не работает.',
+                'children' => []
+            ],
+            'sleep_deprivation' => [
+                'name' => 'Сопротивление сну',
+                'level' => 1,
+                'max_level' => 5,
+                'desc' => 'Возможность работать до 3 утра без потери рассудка.',
+                'children' => []
+            ]
+        ];
+    }
+
+    // Квесты
+    if (!isset($_SESSION['quests'])) {
+        $_SESSION['quests'] = [
+            ['title' => 'Hello World', 'desc' => 'Написать первый скрипт и не сломать прод.', 'status' => 'active'],
+            ['title' => 'Поиск кофе', 'desc' => 'Найти источник кофеина в радиусе 100 метров.', 'progress' => '0/1', 'status' => 'active']
         ];
     }
 
@@ -50,16 +103,16 @@ function initSystem() {
     // Локация
     if (!isset($_SESSION['location'])) {
         $_SESSION['location'] = [
-            'key' => 'town_square',
-            'title' => 'Деревня Новичков',
-            'description' => 'Тихое место, где пахнет свежим хлебом и навозом.'
+            'key' => 'home',
+            'title' => 'Дом, милый дом',
+            'description' => 'Ваша уютная берлога. Здесь есть кровать и компьютер.'
         ];
     }
 
     // Открытые функции
     if (!isset($_SESSION['unlocked_features'])) {
         $_SESSION['unlocked_features'] = [
-            'map' => false // Карта изначально закрыта
+            'map' => true // Карту открываем сразу, мы же знаем где живем
         ];
     }
 }
@@ -86,38 +139,48 @@ function movePlayer($direction) {
     
     // Карта связей (откуда -> [куда (direction => destination_key)])
     $map = [
-        'town_square' => [
-            'north' => 'forest_edge',
-            'south' => 'city_gates',
-            'west' => 'river_bank',
-            'east' => 'mountains'
+        'home' => [
+            'east' => 'street',
         ],
-        'forest_edge' => [
-            'south' => 'town_square',
-            'north' => 'deep_forest'
+        'street' => [
+            'west' => 'home',
+            'north' => 'office_building',
+            'south' => 'shop'
         ],
-        'deep_forest' => [
-            'south' => 'forest_edge'
+        'shop' => [
+            'north' => 'street'
         ],
-        'city_gates' => [
-            'north' => 'town_square'
+        'office_building' => [
+            'south' => 'street',
+            'up' => 'office_floor' // Лифт?
         ],
-        'river_bank' => [
-            'east' => 'town_square'
+        'office_floor' => [
+            'down' => 'office_building',
+            'north' => 'boss_office',
+            'east' => 'kitchen',
+            'west' => 'workplace'
         ],
-        'mountains' => [
-            'west' => 'town_square'
+        'workplace' => [
+            'east' => 'office_floor'
+        ],
+        'kitchen' => [
+            'west' => 'office_floor'
+        ],
+        'boss_office' => [
+            'south' => 'office_floor'
         ]
     ];
     
     // Описания локаций
     $locations = [
-        'town_square' => ['title' => 'Деревня Новичков', 'desc' => 'Тихое место, где пахнет свежим хлебом и навозом.'],
-        'forest_edge' => ['title' => 'Опушка леса', 'desc' => 'Светлая опушка, птички поют, но в кустах кто-то шуршит.'],
-        'deep_forest' => ['title' => 'Чаща леса', 'desc' => 'Темно, страшно и пахнет волками.'],
-        'city_gates' => ['title' => 'Городские ворота', 'desc' => 'Стражники лениво играют в кости.'],
-        'river_bank' => ['title' => 'Берег реки', 'desc' => 'Вода холодная, течение быстрое.'],
-        'mountains' => ['title' => 'Предгорья', 'desc' => 'Каменистая тропа, ведущая вверх.']
+        'home' => ['title' => 'Дом', 'desc' => 'Безопасная зона. Wi-Fi стабильный.'],
+        'street' => ['title' => 'Улица', 'desc' => 'Шумно, людно. Солнце слепит глаза.'],
+        'shop' => ['title' => 'Магазин 24/7', 'desc' => 'Источник энергетиков и чипсов.'],
+        'office_building' => ['title' => 'Бизнес-центр', 'desc' => 'Стеклянная башня, полная офисного планктона.'],
+        'office_floor' => ['title' => 'Офис (Этаж 7)', 'desc' => 'Опенспейс. Шум клавиатур и запах кофе.'],
+        'workplace' => ['title' => 'Рабочее место', 'desc' => 'Два монитора, удобное кресло. Святилище.'],
+        'kitchen' => ['title' => 'Кухня', 'desc' => 'Место сплетен и бесплатного печенья.'],
+        'boss_office' => ['title' => 'Кабинет Босса', 'desc' => 'Здесь пахнет дорогим парфюмом и страхом увольнения.']
     ];
 
     if (isset($map[$currentKey][$direction])) {
@@ -127,7 +190,7 @@ function movePlayer($direction) {
             'title' => $locations[$newKey]['title'],
             'description' => $locations[$newKey]['description']
         ];
-        addLog("Вы переместились на: " . $locations[$newKey]['title']);
+        addLog("Вы перешли в: " . $locations[$newKey]['title']);
         return true;
     } else {
         addLog("Туда нельзя пройти.");

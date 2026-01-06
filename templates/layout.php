@@ -13,6 +13,7 @@
     <header>
         <nav>
             <a href="index.php?page=character">👤 Герой</a>
+            <a href="index.php?page=skills">🧠 Навыки</a>
             <a href="index.php?page=inventory">🎒 Инвентарь</a>
             <a href="index.php?page=quests">📜 Задания</a>
             
@@ -33,8 +34,13 @@
     </div>
 
     <!-- Подвал (общий для всех) -->
-    <footer style="margin-top: 50px; text-align: center; color: #888;">
-        &copy; <?= date('Y') ?> <?= SITE_NAME ?>. Версия <?= SITE_VERSION ?>
+    <footer>
+        <div class="footer-content">
+            &copy; <?= date('Y') ?> <?= SITE_NAME ?>. Версия <?= SITE_VERSION ?>
+            <div class="system-controls">
+                 <a href="reset.php" class="reset-btn" onclick="return confirm('Вы уверены? Это сотрет всю текущую личность и вернет вас в начало.');">🔴 Сброс Памяти</a>
+            </div>
+        </div>
     </footer>
 
     <script src="js/script.js"></script>
