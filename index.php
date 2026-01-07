@@ -61,6 +61,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header("Location: index.php?page=skills");
         exit;
     }
+
+    // --- НОВАЯ ЛОГИКА ДЛЯ КВЕСТОВ (TRACKER) ---
+
+    if ($action === 'add_quest') {
+        $title = trim($_POST['title'] ?? '');
+        $desc = trim($_POST['desc'] ?? '');
+        $reward = intval($_POST['reward'] ?? 10);
+
+        if (!empty($title)) {
+            $_SESSION['quests'][] = [
+                'title' => $title,
+                'desc' => $desc,
+                'reward' => $reward,
+                'status' => 'active'
+            ];
+            addLog("Новая задача поставлена: $title");
+        }
+        header("Location: index.php?page=quests");
+        exit;
+    }
+
+    if ($action === 'complete_quest') {
+        $questIndex = intval($_POST['quest_index'] ?? -1);
+
+        if (isset($_SESSION['quests'][$questIndex])) {
+            $quest = $_SESSION['quests'][$questIndex];
+            $reward = $quest['reward'] ?? 10;
+            
+            // Награда
+            $_SESSION['hero']['exp'] += $reward;
+            addLog("Задача выполнена: " . $quest['title'] . " (+$reward XP)");
+
+            // Level Up Check
+            if ($_SESSION['hero']['exp'] >= $_SESSION['hero']['exp_next']) {
+                $_SESSION['hero']['level']++;
+                $_SESSION['hero']['exp'] -= $_SESSION['hero']['exp_next'];
+                $_SESSION['hero']['exp_next'] = intval($_SESSION['hero']['exp_next'] * 1.5);
+                $_SESSION['hero']['free_points'] += 2; // +2 очка за уровень
+                addLog("УРОВЕНЬ ПОВЫШЕН! Теперь вы уровень " . $_SESSION['hero']['level']);
+            }
+
+            // Удаляем квест (или помечаем как выполненный)
+            // Для трекера лучше удалять или переносить в архив. Пока удалим.
+            unset($_SESSION['quests'][$questIndex]);
+            $_SESSION['quests'] = array_values($_SESSION['quests']); // Reindex
+        }
+        header("Location: index.php?page=quests");
+        exit;
+    }
 }
 
 // 3. РОУТЕР (GET)

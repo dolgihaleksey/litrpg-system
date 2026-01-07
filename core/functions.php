@@ -87,16 +87,8 @@ function initSystem() {
     // Квесты
     if (!isset($_SESSION['quests'])) {
         $_SESSION['quests'] = [
-            ['title' => 'Hello World', 'desc' => 'Написать первый скрипт и не сломать прод.', 'status' => 'active'],
-            ['title' => 'Поиск кофе', 'desc' => 'Найти источник кофеина в радиусе 100 метров.', 'progress' => '0/1', 'status' => 'active']
-        ];
-    }
-
-    // Квесты
-    if (!isset($_SESSION['quests'])) {
-        $_SESSION['quests'] = [
-            ['title' => 'Первые шаги', 'desc' => 'Поговорить со старейшиной.', 'status' => 'active'],
-            ['title' => 'Крысиная напасть', 'desc' => 'Убить 5 крыс в подвале.', 'progress' => '2/5', 'status' => 'active']
+            ['title' => 'Hello World', 'desc' => 'Написать первый скрипт и не сломать прод.', 'reward' => 50, 'status' => 'active'],
+            ['title' => 'Поиск кофе', 'desc' => 'Найти источник кофеина в радиусе 100 метров.', 'reward' => 10, 'progress' => '0/1', 'status' => 'active']
         ];
     }
 
